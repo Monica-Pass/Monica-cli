@@ -433,6 +433,8 @@ catalog! {
     CliSettingsHelp => ["Print and save MCP settings for an existing grant, selected by name", "按授权名称显示并保存 MCP 配置"],
     CliSettingsSaved => ["MCP settings saved to {path}", "MCP 配置已保存到 {path}"],
     CliInstallHelp => ["Write this entry into an AI client's own MCP configuration: claude, cursor, codex, vscode", "把这条配置写入 AI 客户端自己的 MCP 配置文件：claude、cursor、codex、vscode"],
+    CliRepositoryOnlyHelp => ["Accept exact-repository issue grants only; writes need human approval", "仅接受指定仓库的 Issue 授权，写入需要人工确认"],
+    CliPreviewRepositoryHelp => ["Preview repository MCP configuration without writing files", "预览仓库 MCP 配置，不写入文件"],
     CliInstalledInto => ["Written into the {client} configuration at {path}", "已写入 {client} 配置：{path}"],
     CliInstalledUnchanged => ["{client} already carried exactly this entry, so its file was left alone", "{client} 已包含完全相同的条目，配置文件未作改动"],
     CliInstalledBackup => ["Previous file kept at {path}", "原文件已备份至 {path}"],

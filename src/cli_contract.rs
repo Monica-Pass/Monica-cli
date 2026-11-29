@@ -324,7 +324,8 @@ pub fn describe(name: &str) -> Option<Value> {
             "grant",
             &["configured_vault", "existing_grant"],
             &[
-                ("always", "write_mcp_snippet"),
+                ("--preview-repository", "read_public_metadata"),
+                ("unless_repository_preview", "write_mcp_snippet"),
                 ("--install", "merge_client_config"),
             ],
         ),

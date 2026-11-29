@@ -130,7 +130,7 @@ impl Gateway {
         if self.stopped.is_cancelled() {
             return Err(GatewayError::UnlockRequired);
         }
-        self.recheck_access(capability, binding, operation, "*")?;
+        self.recheck_access(capability, binding, operation, "*", false)?;
         let (grant, _) = self.access(capability)?;
         let lease = self.proxy_lease(&grant)?;
         let source = binding

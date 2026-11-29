@@ -31,11 +31,20 @@ pub async fn run(cli: Cli, lang: Language) -> Result<()> {
     });
     // Stdio belongs exclusively to MCP in this branch. It must never read
     // management secrets, print CLI JSON, or initialize the terminal manager.
-    if let Command::Mcp { client } = &command {
+    if let Command::Mcp {
+        client,
+        repository_only,
+    } = &command
+    {
         if cli.json || cli.secrets_stdin || cli.key_file.is_some() {
             return Err(GatewayError::InvalidRequest);
         }
-        return serve_mcp(&absolute(client)?).await;
+        let path = absolute(client)?;
+        return if *repository_only {
+            monica_pass_cli::protocol::serve_repository_mcp(&path).await
+        } else {
+            serve_mcp(&path).await
+        };
     }
     if matches!(command, Command::Tui) && (cli.json || cli.non_interactive || cli.secrets_stdin) {
         return Err(GatewayError::InvalidRequest);
@@ -352,7 +361,15 @@ pub async fn run(cli: Cli, lang: Language) -> Result<()> {
         Command::Webdav { command } => {
             return webdav_command(store, command, lang, &mut input, output).await;
         }
-        Command::Settings { name, install } => {
+        Command::Settings {
+            name,
+            install,
+            preview_repository,
+        } => {
+            if preview_repository {
+                let value = admin::preview_repository_settings(&store, &name)?;
+                return output.result("settings", value.clone(), Some(&value["mcp"]));
+            }
             let data = admin::settings_for_grant(&store, &name, install)?;
             output.result("settings", data.clone(), Some(&data["mcp"]))?;
             output.note(tr!(

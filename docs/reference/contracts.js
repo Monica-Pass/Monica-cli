@@ -46,7 +46,7 @@
     reason_when_lowering: '降低等级时给出理由', explicit_file_or_configured_vault: '指定文件或已有当前数据库',
     valid_https_webdav_url: '有效的 HTTPS WebDAV 地址', remote_mdbx_vault: '远端存在 MDBX 保险库',
     webdav_sync_binding: '已绑定远端保险库', nonconflicting_revisions: '两端版本无冲突',
-    always: '执行时', interactive_default: '默认交互入口', non_interactive_default: '默认非交互入口',
+    always: '执行时', unless_repository_preview: '未选择只读仓库配置预览时', interactive_default: '默认交互入口', non_interactive_default: '默认非交互入口',
     vault_missing: '没有保险库时', android_root_missing: 'Android 根分类缺失时', connection_target: '目标为连接时',
     upstream_operation: '调用上游操作时', write_operation: '写操作时', authorized_tool_call: '获准的工具调用时',
     language_argument: '提供语言参数时', user_action: '按本人操作', success: '成功后',

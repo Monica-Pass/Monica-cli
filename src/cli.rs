@@ -171,6 +171,9 @@ pub enum Command {
     Settings {
         #[arg(value_name = "GRANT")]
         name: String,
+        /// Print a repository-scoped desktop MCP entry without changing any files.
+        #[arg(long, conflicts_with = "install")]
+        preview_repository: bool,
         /// Write the entry into this AI client's own MCP configuration file.
         #[arg(long, value_name = "CLIENT", value_enum)]
         install: Option<monica_pass_cli::install::Client>,
@@ -305,6 +308,9 @@ pub enum Command {
     Mcp {
         #[arg(short = 'c', long, value_name = "CLIENT_FILE")]
         client: PathBuf,
+        /// Accept exact-repository issue grants only; never falls back to service-wide access.
+        #[arg(long)]
+        repository_only: bool,
     },
 }
 

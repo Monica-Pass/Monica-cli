@@ -842,6 +842,40 @@ pub fn mcp_entry(name: &str, client: &Path) -> Result<Value> {
     }}))
 }
 
+/// Only the executable and the pathname of an already bound capability leave this process.
+/// This path is deliberately read-only, including for GUI callers that merely show a preview.
+pub fn preview_repository_settings(store: &ConfigStore, name: &str) -> Result<Value> {
+    let path = grant_client(store, name)?;
+    let client: crate::config::ClientConfig = crate::config::read_json(&path, 16 * 1024)?;
+    let config = store.load()?;
+    let grant = config.authenticate(&client.capability, chrono::Utc::now().timestamp())?;
+    let binding = config
+        .connections
+        .get(&grant.connection)
+        .ok_or(GatewayError::Unauthorized)?;
+    if grant.name != name
+        || grant.connection_fingerprint != crate::config::connection_fingerprint(binding)
+    {
+        return Err(GatewayError::Unauthorized);
+    }
+    crate::config::require_repository_grant(grant, binding)?;
+    if crate::config::grant_state(
+        grant,
+        &crate::gateway::load_call_usage(store)?,
+        chrono::Utc::now().timestamp(),
+    )
+    .refresh_required()
+    {
+        return Err(GatewayError::ReauthorizationRequired);
+    }
+    let mut entry = mcp_entry(name, &absolute(&path)?)?;
+    entry[name]["args"]
+        .as_array_mut()
+        .ok_or(GatewayError::InvalidConfig)?
+        .push(json!("--repository-only"));
+    Ok(json!({"mcp":{"mcpServers":entry}}))
+}
+
 pub fn mcp_settings(name: &str, client: &Path) -> Result<Value> {
     Ok(json!({"mcpServers": mcp_entry(name, client)?}))
 }

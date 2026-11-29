@@ -284,6 +284,8 @@ monica-pass add work-github --repo your-org/your-repo --note "跟踪产品问题
 
 ## 接入 AI
 
+Monica 桌面版可用 `monica-pass mcp-config <授权名> --preview-repository` 预览配置。它不写文件，也不读取上游令牌。这个模式接受 GitHub/GitLab 指定仓库的限时 Issue 授权；创建 Issue 还要求授权启用人工确认。生成的 `mcp --repository-only` 会在每次调用时由新版代理复核，包括未先请求工具列表的调用。遇到旧代理会拒绝，不会回退到通用 API。
+
 Monica 提供 **MCP stdio** 服务。优先使用程序生成的 MCP 配置：快速创建后会显示并保存配置，也可在授权页选中授权后按 `m`，或执行 `monica-pass mcp-config <授权名称>` 获取。
 
 下面是常见的 JSON 配置形式。两个路径都是示例，请以 Monica 实际生成的路径为准；使用 TOML 等格式的客户端，填写相同的 `command` 和 `args` 即可。

@@ -72,6 +72,7 @@ struct ExecutionState {
 /// permission to dispatch: [`Gateway::dispatch`] still re-checks access right
 /// before the request leaves.
 struct Dispatch {
+    repository_only: bool,
     grant: Grant,
     binding: Connection,
     operation: Operation,
@@ -224,8 +225,19 @@ impl Gateway {
 
     /// Tool discovery is authenticated, rate-limited and disclosure-checked too.
     pub(crate) async fn discovery_access(&self, capability: &str) -> Result<(Grant, Connection)> {
+        self.discovery_access_profile(capability, false).await
+    }
+
+    pub(crate) async fn discovery_access_profile(
+        &self,
+        capability: &str,
+        repository_only: bool,
+    ) -> Result<(Grant, Connection)> {
         let mut state = self.turn(QUEUE_WAIT).await?;
         let (grant, binding) = self.access(capability)?;
+        if repository_only {
+            crate::config::require_repository_grant(&grant, &binding)?;
+        }
         Self::charge_rate(&mut state, &grant)?;
         self.validate_public_access(capability, &grant, &binding)?;
         Ok((grant, binding))
@@ -307,12 +319,16 @@ impl Gateway {
         binding: &Connection,
         operation: Operation,
         repository: &str,
+        repository_only: bool,
     ) -> Result<()> {
         self.observe_lock()?;
         if self.store.lock_marker().exists() {
             return Err(GatewayError::UnlockRequired);
         }
         let (current, current_binding) = self.access(capability)?;
+        if repository_only {
+            crate::config::require_repository_grant(&current, &current_binding)?;
+        }
         if &current_binding != binding
             || !current.operations.contains(&operation)
             || !current.repositories.contains(repository)
@@ -323,6 +339,15 @@ impl Gateway {
     }
 
     pub async fn call(&self, capability: &str, call: ToolCall) -> Result<Value> {
+        self.call_profile(capability, call, false).await
+    }
+
+    pub(crate) async fn call_profile(
+        &self,
+        capability: &str,
+        call: ToolCall,
+        repository_only: bool,
+    ) -> Result<Value> {
         // A single active operation bounds work and keeps journal/lock decisions
         // ordered; a call that arrives meanwhile waits its turn. Every wait below
         // comes out of one budget, so the reply is back before the bridge gives up.
@@ -337,7 +362,7 @@ impl Gateway {
             stage: "finished",
             error: None,
         };
-        let result = match self.prepare(capability, call, &mut state, &mut event) {
+        let result = match self.prepare(capability, call, &mut state, &mut event, repository_only) {
             Ok(Prepared::Answered(value)) => Ok(value),
             Ok(Prepared::Dispatch(dispatch)) => {
                 self.dispatch(capability, state, *dispatch, &mut event, deadline)
@@ -367,9 +392,13 @@ impl Gateway {
         call: ToolCall,
         state: &mut ExecutionState,
         event: &mut AuditEvent,
+        repository_only: bool,
     ) -> Result<Prepared> {
         let (grant, binding) = self.access(capability)?;
         event.grant = Some(grant.name.clone());
+        if repository_only {
+            crate::config::require_repository_grant(&grant, &binding)?;
+        }
         if call.tool == CONNECTION_CATALOG_TOOL {
             if !call
                 .arguments
@@ -440,6 +469,7 @@ impl Gateway {
             )
         });
         Ok(Prepared::Dispatch(Box::new(Dispatch {
+            repository_only,
             grant,
             binding,
             operation,
@@ -479,6 +509,7 @@ impl Gateway {
                 &call.binding,
                 call.operation,
                 call.arguments.repository(),
+                call.repository_only,
             )?;
             call.credential = self
                 .vault
@@ -490,6 +521,7 @@ impl Gateway {
             }
         }
         let Dispatch {
+            repository_only,
             grant,
             binding,
             operation,
@@ -511,7 +543,13 @@ impl Gateway {
         event.stage = "authorized";
         self.audit(event)?;
         // Re-read authorization immediately before obtaining the outbound capability.
-        self.recheck_access(capability, &binding, operation, arguments.repository())?;
+        self.recheck_access(
+            capability,
+            &binding,
+            operation,
+            arguments.repository(),
+            repository_only,
+        )?;
         if let Some(key) = &journal_key {
             state.journal.insert(
                 key.clone(),
@@ -552,14 +590,20 @@ impl Gateway {
         }
         // A lock or revocation cannot undo a dispatched write. If delivery is denied,
         // tell the caller to inspect the remote outcome instead of implying no write.
-        self.recheck_access(capability, &binding, operation, arguments.repository())
-            .map_err(|error| {
-                if operation.is_write() {
-                    GatewayError::WriteOutcomeUnknown
-                } else {
-                    error
-                }
-            })?;
+        self.recheck_access(
+            capability,
+            &binding,
+            operation,
+            arguments.repository(),
+            repository_only,
+        )
+        .map_err(|error| {
+            if operation.is_write() {
+                GatewayError::WriteOutcomeUnknown
+            } else {
+                error
+            }
+        })?;
         result
     }
 

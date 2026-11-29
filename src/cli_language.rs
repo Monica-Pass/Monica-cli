@@ -412,6 +412,8 @@ fn argument_message(id: &str) -> Option<Message> {
         "call_cap" => CliRefreshMaxCallsHelp,
         "approval" => CliApprovalHelp,
         "install" => CliInstallHelp,
+        "repository_only" => CliRepositoryOnlyHelp,
+        "preview_repository" => CliPreviewRepositoryHelp,
         "requests_per_minute" => CliRateHelp,
         "out" => CliOutHelp,
         "allow_write" => CliAllowWriteHelp,

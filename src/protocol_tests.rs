@@ -11,6 +11,73 @@ use crate::protocol::{MAX_REQUEST_BYTES, serve_broker, serve_mcp_io};
 use crate::test_support::{Fixture, REPOSITORY, Reply, TOKEN, issue};
 
 #[tokio::test]
+async fn desktop_repository_bridge_preview_and_recheck_before_each_call() {
+    use crate::admin::{client_path, preview_repository_settings};
+    use crate::protocol::serve_mcp_profile;
+    let mut f = Fixture::new(
+        Provider::Github,
+        &[Operation::GetIssue],
+        vec![Reply::json(issue(Provider::Github, 42))],
+    )
+    .await;
+    let listener = f.broker_listener.take().unwrap();
+    let config = ClientConfig {
+        version: 1,
+        endpoint: format!("http://{}/", listener.local_addr().unwrap()),
+        capability: f.capability.to_string(),
+    };
+    let file = client_path(&f.store, "test-agent").unwrap();
+    crate::config::write_json(&file, &config, true).unwrap();
+    let preview = preview_repository_settings(&f.store, "test-agent").unwrap();
+    assert_eq!(
+        preview["mcp"]["mcpServers"]["test-agent"]["args"],
+        json!(["mcp", "--client", file, "--repository-only"])
+    );
+    assert!(!preview.to_string().contains(f.capability.as_str()));
+    assert!(!file.with_extension("mcp.json").exists());
+    let (stop, stopped) = tokio::sync::oneshot::channel();
+    let broker = tokio::spawn(serve_broker(f.gateway.clone(), listener, async {
+        let _ = stopped.await;
+    }));
+    let (server_io, client_io) = tokio::io::duplex(128 * 1024);
+    let (read, write) = tokio::io::split(server_io);
+    let server = tokio::spawn(serve_mcp_profile(config, read, write, true));
+    let client = ().serve_with_lifecycle(client_io, ClientLifecycleMode::Initialize).await.unwrap();
+    assert_eq!(
+        client
+            .peer_info()
+            .unwrap()
+            .server_info
+            .as_ref()
+            .unwrap()
+            .name,
+        "monica-repository"
+    );
+    assert_eq!(client.list_tools(None).await.unwrap().tools.len(), 2);
+    let get = || {
+        CallToolRequestParams::new("github_get_issue")
+            .with_arguments(json!({"number":42}).as_object().unwrap().clone())
+    };
+    assert_eq!(client.call_tool(get()).await.unwrap().is_error, Some(false));
+    // Same process and bearer: the next call must re-check policy even without discovery.
+    f.store
+        .update(|c| {
+            let mut c = c.unwrap();
+            c.grants[0].operations.insert(Operation::CreateIssue);
+            Ok((c, ()))
+        })
+        .unwrap();
+    assert!(preview_repository_settings(&f.store, "test-agent").is_err());
+    assert_eq!(client.call_tool(get()).await.unwrap().is_error, Some(true));
+    assert!(client.list_tools(None).await.is_err());
+    assert_eq!(f.upstream.requests().len(), 1);
+    client.cancel().await.unwrap();
+    server.await.unwrap().unwrap();
+    stop.send(()).unwrap();
+    broker.await.unwrap().unwrap();
+}
+
+#[tokio::test]
 async fn protocol_real_mcp_initialize_discover_list_call_and_revoke() {
     for (provider, lifecycle) in [
         (Provider::Github, ClientLifecycleMode::Initialize),

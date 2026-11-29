@@ -60,6 +60,33 @@ pub struct Grant {
     pub client_file: Option<PathBuf>,
 }
 
+/// The desktop integration accepts time-bounded, repository-specific issue access only.
+pub(crate) fn require_repository_grant(grant: &Grant, binding: &Connection) -> Result<()> {
+    use crate::model::{ApprovalPolicy, Provider, validate_repository};
+    if !matches!(binding.provider, Provider::Github | Provider::Gitlab)
+        || grant.expires_at <= 0
+        || grant.repositories.is_empty()
+        || grant
+            .repositories
+            .iter()
+            .any(|r| validate_repository(r, binding.provider).is_err())
+        || grant.operations.is_empty()
+        || !grant.operations.iter().all(|op| {
+            matches!(
+                op,
+                Operation::ListIssues | Operation::GetIssue | Operation::CreateIssue
+            )
+        })
+        || (grant.operations.contains(&Operation::CreateIssue)
+            && grant.approval == ApprovalPolicy::Off)
+    {
+        return Err(GatewayError::PermissionDenied);
+    }
+    Ok(())
+}
+
+/// When a grant stops serving the AI. Expiry alone is not enough: an exhausted
+/// call budget blocks the grant just as hard, and a frontend that ignores it
 /// When a grant stops serving the AI. Expiry alone is not enough: an exhausted
 /// call budget blocks the grant just as hard, and a frontend that ignores it
 /// would advertise a refused authorization as usable.

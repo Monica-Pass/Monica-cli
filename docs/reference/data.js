@@ -3692,8 +3692,12 @@ window.MONICA_TEACH = {
     "discovery_grants_authority": false,
     "effects": [
      {
+      "effect": "read_public_metadata",
+      "when": "--preview-repository"
+     },
+     {
       "effect": "write_mcp_snippet",
-      "when": "always"
+      "when": "unless_repository_preview"
      },
      {
       "effect": "merge_client_config",
@@ -3734,6 +3738,27 @@ window.MONICA_TEACH = {
      "ignoreCase": false,
      "defaults": [],
      "help": "AI authorization name (GRANT), not a connection handle"
+    },
+    {
+     "id": "preview_repository",
+     "role": null,
+     "long": "preview-repository",
+     "short": null,
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [
+      "PREVIEW_REPOSITORY"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [
+      "false"
+     ],
+     "help": "Preview repository MCP configuration without writing files"
     },
     {
      "id": "install",
@@ -4286,6 +4311,27 @@ window.MONICA_TEACH = {
      "ignoreCase": false,
      "defaults": [],
      "help": "Generated client capability file"
+    },
+    {
+     "id": "repository_only",
+     "role": null,
+     "long": "repository-only",
+     "short": null,
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [
+      "REPOSITORY_ONLY"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [
+      "false"
+     ],
+     "help": "Accept exact-repository issue grants only; writes need human approval"
     },
     {
      "id": "help",
@@ -7933,5 +7979,5 @@ window.MONICA_TEACH = {
   "normalised": "示例中的临时目录已替换为 %TEMP%/MonicaGuide 或 %LOCALAPPDATA%\\MonicaPass，可执行文件替换为 <monica-pass>；其余输出保留采集时的内容。",
   "secretInput": "需要密码或 Token 的命令，在真实终端里会隐式提示输入；示例里的「stdin 载荷」是给自动化（--secrets-stdin）看的字段形状，值都是假的。"
  },
- "generatedAt": "2026-10-06"
+ "generatedAt": "2026-11-29"
 };
