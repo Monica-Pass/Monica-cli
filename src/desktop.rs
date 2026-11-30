@@ -59,7 +59,7 @@ fn decode(data: &mut [u8]) -> Result<Zeroizing<Vec<u8>>> {
             &mut out,
         ) == 0
         {
-            return Err(E::InvalidConfig);
+            return Err(E::DesktopGrantUnavailable);
         }
         let slice = std::slice::from_raw_parts_mut(out.pbData, out.cbData as usize);
         let bytes = Zeroizing::new(slice.to_vec());
@@ -69,7 +69,7 @@ fn decode(data: &mut [u8]) -> Result<Zeroizing<Vec<u8>>> {
     }
 }
 fn descriptor(path: &Path) -> Result<Descriptor> {
-    let file = std::fs::File::open(path).map_err(|_| E::BrokerUnavailable)?;
+    let file = std::fs::File::open(path).map_err(|_| E::DesktopGrantUnavailable)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -79,7 +79,7 @@ fn descriptor(path: &Path) -> Result<Descriptor> {
             .permissions()
             .mode();
         if mode & 0o077 != 0 {
-            return Err(E::InvalidConfig);
+            return Err(E::DesktopGrantUnavailable);
         }
     }
     if !file
@@ -94,8 +94,27 @@ fn descriptor(path: &Path) -> Result<Descriptor> {
         .map_err(|_| E::InvalidConfig)?;
     #[cfg(windows)]
     let bytes = decode(&mut bytes)?;
-    let d: Descriptor = serde_json::from_slice(&bytes).map_err(|_| E::InvalidConfig)?;
-    if d.version != 1 || d.port == 0 || d.key.len() != 64 {
+    parse_descriptor(&bytes)
+}
+
+fn parse_descriptor(bytes: &[u8]) -> Result<Descriptor> {
+    #[derive(Deserialize)]
+    struct Version {
+        version: u64,
+    }
+    if serde_json::from_slice::<Version>(bytes)
+        .map_err(|_| E::InvalidConfig)?
+        .version
+        != 1
+    {
+        return Err(E::DesktopProtocolMismatch);
+    }
+    let d: Descriptor = serde_json::from_slice(bytes).map_err(|_| E::InvalidConfig)?;
+    if d.version != 1
+        || d.port == 0
+        || d.key.len() != 64
+        || !d.key.bytes().all(|c| c.is_ascii_hexdigit())
+    {
         return Err(E::InvalidConfig);
     }
     Ok(d)
@@ -267,6 +286,15 @@ pub async fn run(path: &Path, command: &DesktopCommand, output: Output) -> Resul
             return Ok(());
         }
     };
-    let result = catalog.ask(request).await?;
+    let mut result = catalog.ask(request).await?;
+    if name == "desktop sources" && result.get("protocol").is_none() {
+        // The original v1 server reports only the source and access. Do not assume optional capabilities.
+        if let Some(object) = result.as_object_mut() {
+            object.insert(
+                "protocol".into(),
+                json!({"version":1,"capabilitiesAdvertised":false}),
+            );
+        }
+    }
     output.result(name, result.clone(), Some(&result))
 }

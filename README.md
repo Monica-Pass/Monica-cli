@@ -36,6 +36,8 @@
 
 [实现与验证](docs/redesign-progress.md) · [克隆与构建依赖](docs/source-checkout.md) · [Token 与 Android 数据约定](docs/token-format.md) · [MDBX 跨端兼容](docs/mdbx-compatibility.md)
 
+源码中的 **1.0.102（未发布）** 为 KMP 增加协议诊断；`desktop sources` 显示当前授权能力。[联动协议](docs/desktop-protocol.md)。
+
 **1.0.101 首发下载：[Linux / Windows x86_64 安装包](https://github.com/Monica-Pass/Monica-cli/releases/tag/v1.0.101)** · [安装与升级](docs/release-install.md) · [发行说明](RELEASE-NOTES.md)。二进制包无需安装 Rust；便携数据保存在程序旁边的 `data/`。
 
 也可选择[直连模式](docs/direct-config.md)，将手动输入或已绑定的原始 Key 写入 Codex / Claude Code 配置；直连不受 Monica 代理授权的期限、次数或撤销限制。

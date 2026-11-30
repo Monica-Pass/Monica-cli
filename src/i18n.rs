@@ -204,6 +204,8 @@ impl Language {
             GatewayError::InvalidDatabaseName => Message::ErrorInvalidDatabaseName,
             GatewayError::SensitiveMetadata => Message::ErrorSensitiveMetadata,
             GatewayError::RepositoryRequired => Message::ErrorRepositoryRequired,
+            GatewayError::DesktopProtocolMismatch => Message::ErrorDesktopProtocolMismatch,
+            GatewayError::DesktopGrantUnavailable => Message::ErrorDesktopGrantUnavailable,
             GatewayError::InvalidConfig => Message::ErrorInvalidConfig,
             GatewayError::AlreadyExists => Message::ErrorAlreadyExists,
             GatewayError::NotFound => Message::ErrorNotFound,

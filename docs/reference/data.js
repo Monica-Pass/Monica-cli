@@ -3,7 +3,7 @@
 window.MONICA_TEACH = {
  "meta": {
   "cli": "monica",
-  "version": "monica 1.0.101",
+  "version": "monica 1.0.102",
   "grammarVersion": 1,
   "generatedFrom": "monica commands --json",
   "commandCount": 63,

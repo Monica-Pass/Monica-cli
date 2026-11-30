@@ -638,6 +638,8 @@ catalog! {
     ErrorInvalidDatabaseName => ["The database name must be plain text of at most 1024 UTF-8 bytes, without control characters.", "数据库名称最多 1024 UTF-8 字节，必须为不含控制字符的纯文本。"],
     ErrorSensitiveMetadata => ["AI-visible fields contain a credential or vault password. Remove the secret from the name, note or other public fields.", "AI 可见字段包含凭据或保险库密码。请从名称、备注及其他公开字段中移除秘密。"],
     ErrorRepositoryRequired => ["This grant allows multiple repositories. Specify an exact repository from the connection catalog.", "此授权包含多个仓库。请从连接目录中指定一个精确仓库。"],
+    ErrorDesktopProtocolMismatch => ["Unsupported Monica desktop protocol. Use the CLI bundled with this desktop app.", "桌面协议版本不兼容，请使用此 Monica 桌面版随附的 CLI。"],
+    ErrorDesktopGrantUnavailable => ["This desktop grant cannot be read by this user. Reauthorize in Monica after checking system secret storage.", "当前用户无法读取桌面授权。请检查系统密钥服务，再到 Monica 重新授权。"],
     ErrorInvalidConfig => ["The configuration is invalid. Check the local configuration file.", "配置无效，请检查本地配置文件。"],
     ErrorAlreadyExists => ["The configuration, vault, connection, grant or output file already exists. Use a new name.", "配置、保险库、连接、授权或输出文件已存在，请使用新名称。"],
     ErrorNotFound => ["The requested local configuration, connection or grant does not exist.", "找不到指定的本地配置、连接或授权。"],

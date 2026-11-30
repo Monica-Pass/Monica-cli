@@ -26,6 +26,12 @@ pub enum GatewayError {
     RepositoryRequired,
     #[error("The configuration is invalid. Check the local configuration file.")]
     InvalidConfig,
+    #[error("Unsupported Monica desktop protocol. Use the CLI bundled with this desktop app.")]
+    DesktopProtocolMismatch,
+    #[error(
+        "This desktop grant cannot be read by this user. Reauthorize in Monica after checking system secret storage."
+    )]
+    DesktopGrantUnavailable,
     #[error(
         "The configuration, vault, connection, grant or output file already exists. Use a new name."
     )]

@@ -8,10 +8,11 @@ pub fn recovery(error: GatewayError, command: &str) -> (Value, Message) {
     use GatewayError::*;
     let command = crate::cli_contract::canonical_name(command);
     if command.starts_with("desktop ") {
-        let retry = if error == WriteOutcomeUnknown {
-            "inspect_desktop_source_before_retry"
-        } else {
-            "check_desktop_grant_and_search_again"
+        let retry = match error {
+            DesktopProtocolMismatch => "use_bundled_cli",
+            DesktopGrantUnavailable => "renew_desktop_grant",
+            WriteOutcomeUnknown => "inspect_desktop_source_before_retry",
+            _ => "check_desktop_grant_and_search_again",
         };
         return (
             json!({"retry":retry,"commands":["monica desktop --help"],"automatic_retry":false,
@@ -24,6 +25,16 @@ pub fn recovery(error: GatewayError, command: &str) -> (Value, Message) {
             "after_trusted_secret_input",
             vec![format!("monica {command} --help")],
             Message::RecoverySecret,
+        ),
+        DesktopProtocolMismatch => (
+            "use_bundled_cli",
+            vec![],
+            Message::ErrorDesktopProtocolMismatch,
+        ),
+        DesktopGrantUnavailable => (
+            "renew_desktop_grant",
+            vec![],
+            Message::ErrorDesktopGrantUnavailable,
         ),
         SetupRequired => (
             "after_setup",
