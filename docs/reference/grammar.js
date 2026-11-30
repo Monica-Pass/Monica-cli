@@ -121,12 +121,12 @@
     // in the line, including before the command name, so the command walk has
     // to step over them the way the real parser does. Returns the flag, the
     // value it swallowed and the index the next word starts at.
-    function globalAt(tokens, index) {
+    function globalAt(tokens, index, longs = globalLongs, shorts = globalShorts) {
       const token = tokens[index];
       if (!token || token.length < 2 || token[0] !== '-' || token === '--') return null;
       if (token.startsWith('--')) {
         const name = token.split('=')[0];
-        const arg = globalLongs.get(name);
+        const arg = longs.get(name);
         if (!arg) return null;
         const inline = arg.takesValue && token.includes('=');
         if (!arg.takesValue) return { arg, raw: name, next: index + 1 };
@@ -138,7 +138,7 @@
         };
       }
       const name = token.slice(0, 2);
-      const arg = globalShorts.get(name);
+      const arg = shorts.get(name);
       if (!arg) return null;
       const attached = arg.takesValue && token.length > 2;
       if (!arg.takesValue) return { arg, raw: name, next: index + 1 };
@@ -194,7 +194,8 @@
       let index = 0;
       while (index < tokens.length && depth.size < 4) {
         if (helpWordAt < 0) {
-          const skipped = globalAt(tokens, index);
+          const group = node && children.has(parent) && !['--help','-h'].includes(tokens[index]) ? argMaps(node, []) : null;
+          const skipped = globalAt(tokens, index) || (group && globalAt(tokens, index, group.longs, group.shorts));
           if (skipped) {
             for (let i = index; i < Math.min(skipped.next, tokens.length); i += 1) claimed.add(i);
             given.push({ arg: skipped.arg, raw: skipped.raw, value: skipped.value, at: index });
@@ -423,6 +424,8 @@
 
       const globalChoices = [];
       for (const typed of found.given) {
+        if (seen.has(typed.arg.id) && !typed.arg.repeatable) push('duplicate_flag', typed.raw);
+        seen.add(typed.arg.id);
         record(typed.arg, typed.raw, typed.value);
         if (typed.value !== undefined && !matchesChoice(typed.arg, typed.value)) {
           globalChoices.push({
@@ -591,7 +594,11 @@
         });
       }
 
-      for (const arg of node.args) {
+      const requiredArgs = [...node.args];
+      for (let group = byKey.get(node.parent); group; group = byKey.get(group.parent)) {
+        requiredArgs.push(...group.args.filter(arg => arg.required && !arg.positional));
+      }
+      for (const arg of requiredArgs) {
         if (arg.required && !arg.positional && !seen.has(arg.id)) {
           push('missing_required', '`' + node.key + '` 必须带 `' + flagLabel(arg) + '`。');
         }

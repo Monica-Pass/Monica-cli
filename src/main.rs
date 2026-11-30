@@ -8,6 +8,7 @@ mod cli_output;
 mod cli_recovery;
 mod cli_run;
 mod cli_table;
+mod desktop;
 
 use cli::{Cli, Command};
 use monica_pass_cli::error::GatewayError;
@@ -18,7 +19,16 @@ async fn main() -> std::process::ExitCode {
         Ok(parsed) => parsed,
         Err(code) => return code,
     };
-    let protocol = matches!(cli.command, Some(Command::Mcp { .. }));
+    let protocol = matches!(
+        cli.command,
+        Some(
+            Command::Mcp { .. }
+                | Command::Desktop {
+                    command: cli::DesktopCommand::Mcp,
+                    ..
+                }
+        )
+    );
     let json = cli.json && !protocol;
     let command =
         cli.command

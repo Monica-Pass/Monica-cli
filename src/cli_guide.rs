@@ -70,6 +70,7 @@ pub(super) const GROUPS: &[(&str, Message, &[&str])] = &[
         "content",
         Message::HelpGroupContent,
         &[
+            "desktop",
             "library",
             "category",
             "rename-category",

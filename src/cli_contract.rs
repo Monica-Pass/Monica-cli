@@ -33,6 +33,26 @@ pub fn describe(name: &str) -> Option<Value> {
                 ("non_interactive_default", "read_public_metadata"),
             ],
         ),
+        "desktop" | "desktop sources" | "desktop search" => (
+            "desktop_source",
+            &["active_desktop_grant"],
+            &[("always", "read_title_metadata")],
+        ),
+        "desktop open" => (
+            "desktop_source",
+            &["active_desktop_management_grant"],
+            &[("always", "open_in_desktop")],
+        ),
+        "desktop rename" => (
+            "desktop_source",
+            &["active_desktop_management_grant"],
+            &[("always", "rename_selected_login")],
+        ),
+        "desktop mcp" => (
+            "desktop_source",
+            &["active_desktop_read_grant"],
+            &[("always", "serve_read_only_title_search")],
+        ),
         "commands" => ("command", &[], &[("always", "read_command_grammar")]),
         "next" => ("grant", &[], &[("always", "read_public_metadata")]),
         "status" | "connections" => (
@@ -505,6 +525,9 @@ pub fn describe(name: &str) -> Option<Value> {
         _ => return None,
     };
     let boundary = match name {
+        "desktop" => "command_group",
+        "desktop sources" | "desktop search" | "desktop mcp" => "scoped_desktop_catalog",
+        "desktop open" | "desktop rename" => "scoped_desktop_management",
         "commands" | "next" | "status" | "connections" | "show" | "databases" | "audit"
         | "mdbx check" | "mdbx files" | "webdav status" => "public_local_inspection",
         "call" | "check" | "mcp" => "grant_scoped_broker",
@@ -513,6 +536,8 @@ pub fn describe(name: &str) -> Option<Value> {
         _ => "trusted_local_management",
     };
     let retry = match name {
+        "desktop sources" | "desktop search" => "repeatable_read",
+        "desktop rename" => "inspect_source_and_search_again",
         "commands" | "next" | "status" | "connections" | "show" | "databases" | "audit"
         | "mdbx check" | "mdbx files" | "webdav status" => "repeatable_read",
         "call" | "mcp" => "same_request_id_for_same_write_inspect_unknown_outcome",

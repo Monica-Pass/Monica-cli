@@ -2,6 +2,17 @@
 (function (root) {
   'use strict';
   const labels = {
+    desktop_source: '已授权的桌面库',
+    active_desktop_grant: '当前桌面授权',
+    active_desktop_management_grant: '当前桌面管理授权',
+    active_desktop_read_grant: '当前桌面只读授权',
+    read_title_metadata: '只读取来源和登录项标题',
+    open_in_desktop: '在桌面打开登录项',
+    rename_selected_login: '修改已选记录的标题',
+    serve_read_only_title_search: '通过 MCP 提供只读标题搜索',
+    scoped_desktop_catalog: '限定来源的桌面标题目录',
+    scoped_desktop_management: '限定来源的桌面管理授权',
+    inspect_source_and_search_again: '检查来源并重新搜索',
     secure_token_input: '隐藏提示或可信 stdin 输入原始 Key',
     explicit_client_file: '显式指定 Codex 或 Claude Code 配置文件',
     tiga_export_allowed: 'Tiga 同时允许导出和读取凭据',

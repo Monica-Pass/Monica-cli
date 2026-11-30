@@ -1,5 +1,7 @@
 <h1 align="center">Monica CLI</h1>
 
+当前源码支持通过已解锁的 Monica KMP 桌面端管理本地、KeePass 和 Bitwarden 登录项。[桌面命令和只读 MCP 用法](docs/desktop.md)。
+
 <div align="center">
 
 **简体中文** · [English](README.en.md)

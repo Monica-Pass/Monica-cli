@@ -31,6 +31,16 @@ pub async fn run(cli: Cli, lang: Language) -> Result<()> {
     });
     // Stdio belongs exclusively to MCP in this branch. It must never read
     // management secrets, print CLI JSON, or initialize the terminal manager.
+    if let Command::Desktop { client, command } = &command {
+        if cli.secrets_stdin
+            || cli.key_file.is_some()
+            || cli.config.is_some()
+            || (matches!(command, crate::cli::DesktopCommand::Mcp) && cli.json)
+        {
+            return Err(GatewayError::InvalidRequest);
+        }
+        return crate::desktop::run(client, command, output).await;
+    }
     if let Command::Mcp {
         client,
         repository_only,
@@ -702,7 +712,10 @@ pub async fn run(cli: Cli, lang: Language) -> Result<()> {
             let human = (!output.json).then(|| cli_table::render_audit(&data, lang));
             output.result_text("audit", data, human)?;
         }
-        Command::Mcp { .. } | Command::Check { .. } | Command::Commands { .. } => {
+        Command::Desktop { .. }
+        | Command::Mcp { .. }
+        | Command::Check { .. }
+        | Command::Commands { .. } => {
             return Err(GatewayError::InvalidRequest);
         }
     }

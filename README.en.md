@@ -2,6 +2,8 @@
 
 **1.0.101: [Download Linux / Windows x86_64 packages](https://github.com/Monica-Pass/Monica-cli/releases/tag/v1.0.101)** · [Installation](docs/release-install.md) · [Release notes](RELEASE-NOTES.md). No Rust installation is required for binary packages. Portable data stays in the adjacent `data/` directory.
 
+The current source also supports local, KeePass and Bitwarden logins through an unlocked Monica KMP desktop app. See [desktop commands and read-only MCP](docs/desktop.md).
+
 [Direct mode](docs/direct-config.md) can also write a manually supplied or vault-bound upstream Key into Codex / Claude Code settings. Direct requests are outside Monica grant expiry, revocation and call limits.
 
 Android API Keys stored in MDBX can now be bound to a local OpenAI / Anthropic proxy. Each scoped local key selects one upstream; JSON and SSE are supported. See the [model proxy guide](docs/model-proxy.md) for setup, Tiga reauthentication limits and supported endpoints.

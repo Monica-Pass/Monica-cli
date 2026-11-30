@@ -1578,6 +1578,7 @@ dependencies = [
  "crossterm",
  "futures-util",
  "hex",
+ "hmac",
  "md-5",
  "mdbx-core",
  "mdbx-storage",

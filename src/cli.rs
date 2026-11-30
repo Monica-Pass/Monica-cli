@@ -38,6 +38,14 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Use a temporary grant issued by the running Monica KMP desktop app.
+    Desktop {
+        /// Session file shown by Monica; never put its contents on the command line.
+        #[arg(long, value_name = "FILE")]
+        client: PathBuf,
+        #[command(subcommand)]
+        command: DesktopCommand,
+    },
     /// List the current and previously opened databases.
     #[command(visible_alias = "db")]
     Databases,
@@ -462,6 +470,25 @@ pub enum PasswordCommand {
     },
 }
 
+#[derive(Subcommand)]
+pub enum DesktopCommand {
+    /// Show the one desktop source authorized by this session.
+    Sources,
+    /// Find eligible login titles. Use the returned short-lived handle for open/rename.
+    Search {
+        #[arg(default_value = "")]
+        query: String,
+        #[arg(long, default_value_t = 0)]
+        offset: u32,
+    },
+    /// Open the selected login in Monica for viewing or editing.
+    Open { handle: String },
+    /// Rename exactly the selected login. Only available to a management grant.
+    Rename { handle: String, title: String },
+    /// Serve the read-only search tool over MCP stdio. Requires a read-only grant.
+    Mcp,
+}
+
 impl Command {
     pub fn name(&self) -> &'static str {
         match self {
@@ -470,6 +497,13 @@ impl Command {
                 PasswordCommand::Create { .. } => "passwords create",
                 PasswordCommand::Info { .. } => "passwords info",
                 PasswordCommand::Edit { .. } => "passwords edit",
+            },
+            Self::Desktop { command, .. } => match command {
+                DesktopCommand::Sources => "desktop sources",
+                DesktopCommand::Search { .. } => "desktop search",
+                DesktopCommand::Open { .. } => "desktop open",
+                DesktopCommand::Rename { .. } => "desktop rename",
+                DesktopCommand::Mcp => "desktop mcp",
             },
             Self::Databases => "databases",
             Self::Use { .. } => "use",

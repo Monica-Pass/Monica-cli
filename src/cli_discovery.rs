@@ -138,8 +138,8 @@ pub(crate) fn describe(command: &Command, path: &[String]) -> Value {
         "argument_groups": groups,
         "secret_input": {"transport": "stdin_json", "flag": "--secrets-stdin", "required": secret_fields, "max_bytes": MAX_SECRET_BYTES,
             "key_file": {"flag":"--key-file", "argument":"public_file_path", "required_when":"vault_requires_combined_password_and_key_file", "max_bytes":monica_pass_cli::credentials::MAX_KEY_FILE_BYTES, "persisted":false}},
-        "json_supported": !matches!(name.as_str(), "mcp" | "tui"),
-        "long_running": name == "serve" || name == "mcp" || name == "tui",
+        "json_supported": !matches!(name.as_str(), "mcp" | "desktop mcp" | "tui"),
+        "long_running": matches!(name.as_str(), "serve" | "mcp" | "desktop mcp" | "tui"),
         "subcommand_required": command.is_subcommand_required_set(),
         "commands": children,
     })

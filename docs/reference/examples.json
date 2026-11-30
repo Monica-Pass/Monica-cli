@@ -150,6 +150,103 @@
         "切换不会带走旧授权：到新库里要重新 grant。"
       ]
     },
+    "desktop": {
+      "group": "content",
+      "summaryZh": "连接已解锁的 Monica 桌面端。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop",
+          "teachesError": true,
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
+    "desktop sources": {
+      "group": "content",
+      "summaryZh": "查看当前会话获准访问的来源。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop --client session.json sources",
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
+    "desktop search": {
+      "group": "content",
+      "summaryZh": "在当前来源中搜索登录项标题。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop --client session.json search work",
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
+    "desktop open": {
+      "group": "content",
+      "summaryZh": "在 Monica 桌面中打开已选择的登录项。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop --client session.json open HANDLE",
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
+    "desktop rename": {
+      "group": "content",
+      "summaryZh": "通过原库重命名已选择的登录项。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop --client session.json rename HANDLE Work",
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
+    "desktop mcp": {
+      "group": "content",
+      "summaryZh": "以只读授权启动标题搜索 MCP。",
+      "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+      "examples": [
+        {
+          "cmd": "monica desktop --client session.json mcp",
+          "note": "session.json 和 HANDLE 是示意值。",
+          "tested": false,
+          "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+        }
+      ],
+      "pitfalls": [
+        "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+      ]
+    },
     "mdbx": {
       "group": "mdbx",
       "summaryZh": "只读检查磁盘上这个数据库文件本身的入口；必须带子命令。",

@@ -6,7 +6,7 @@ window.MONICA_TEACH = {
   "version": "monica 1.0.101",
   "grammarVersion": 1,
   "generatedFrom": "monica commands --json",
-  "commandCount": 57,
+  "commandCount": 63,
   "groups": [
    {
     "id": "start",
@@ -568,6 +568,532 @@ window.MONICA_TEACH = {
      "tested": true,
      "out": "monica-pass: The request is invalid or contains unsupported fields.",
      "capturedAt": "此前版本快照"
+    }
+   ]
+  },
+  {
+   "key": "desktop",
+   "path": [
+    "desktop"
+   ],
+   "name": "desktop",
+   "parent": "",
+   "summary": "Use a temporary grant from the running Monica desktop app.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "read_title_metadata",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_grant"
+    ],
+    "retry": "inspect_state_before_retry",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "command_group"
+   },
+   "executionCommand": "desktop",
+   "aliases": [],
+   "args": [
+    {
+     "id": "client",
+     "role": "file",
+     "long": "client",
+     "short": null,
+     "aliases": [],
+     "positional": false,
+     "required": true,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "FILE"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Generated client capability file"
+    },
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": true,
+   "longRunning": false,
+   "subcommandRequired": true,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "连接已解锁的 Monica 桌面端。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop",
+     "teachesError": true,
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+    }
+   ]
+  },
+  {
+   "key": "desktop sources",
+   "path": [
+    "desktop",
+    "sources"
+   ],
+   "name": "sources",
+   "parent": "desktop",
+   "summary": "Show the source approved for this desktop session.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "read_title_metadata",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_grant"
+    ],
+    "retry": "repeatable_read",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "scoped_desktop_catalog"
+   },
+   "executionCommand": "desktop sources",
+   "aliases": [],
+   "args": [
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": true,
+   "longRunning": false,
+   "subcommandRequired": false,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "查看当前会话获准访问的来源。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop --client session.json sources",
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+    }
+   ]
+  },
+  {
+   "key": "desktop search",
+   "path": [
+    "desktop",
+    "search"
+   ],
+   "name": "search",
+   "parent": "desktop",
+   "summary": "Search login titles in the approved desktop source.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "read_title_metadata",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_grant"
+    ],
+    "retry": "repeatable_read",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "scoped_desktop_catalog"
+   },
+   "executionCommand": "desktop search",
+   "aliases": [],
+   "args": [
+    {
+     "id": "query",
+     "role": "query",
+     "long": null,
+     "short": null,
+     "aliases": [],
+     "positional": true,
+     "required": false,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "QUERY"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [
+      ""
+     ],
+     "help": ""
+    },
+    {
+     "id": "offset",
+     "role": "offset",
+     "long": "offset",
+     "short": null,
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "OFFSET"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [
+      "0"
+     ],
+     "help": ""
+    },
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": true,
+   "longRunning": false,
+   "subcommandRequired": false,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "在当前来源中搜索登录项标题。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop --client session.json search work",
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+    }
+   ]
+  },
+  {
+   "key": "desktop open",
+   "path": [
+    "desktop",
+    "open"
+   ],
+   "name": "open",
+   "parent": "desktop",
+   "summary": "Open the selected login in Monica's desktop detail view.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "open_in_desktop",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_management_grant"
+    ],
+    "retry": "inspect_state_before_retry",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "scoped_desktop_management"
+   },
+   "executionCommand": "desktop open",
+   "aliases": [],
+   "args": [
+    {
+     "id": "handle",
+     "role": "handle",
+     "long": null,
+     "short": null,
+     "aliases": [],
+     "positional": true,
+     "required": true,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "HANDLE"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": ""
+    },
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": true,
+   "longRunning": false,
+   "subcommandRequired": false,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "在 Monica 桌面中打开已选择的登录项。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop --client session.json open HANDLE",
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+    }
+   ]
+  },
+  {
+   "key": "desktop rename",
+   "path": [
+    "desktop",
+    "rename"
+   ],
+   "name": "rename",
+   "parent": "desktop",
+   "summary": "Rename the selected login through the desktop app.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "rename_selected_login",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_management_grant"
+    ],
+    "retry": "inspect_source_and_search_again",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "scoped_desktop_management"
+   },
+   "executionCommand": "desktop rename",
+   "aliases": [],
+   "args": [
+    {
+     "id": "handle",
+     "role": "handle",
+     "long": null,
+     "short": null,
+     "aliases": [],
+     "positional": true,
+     "required": true,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "HANDLE"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": ""
+    },
+    {
+     "id": "title",
+     "role": "title",
+     "long": null,
+     "short": null,
+     "aliases": [],
+     "positional": true,
+     "required": true,
+     "repeatable": false,
+     "takesValue": true,
+     "valueNames": [
+      "TITLE"
+     ],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": ""
+    },
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": true,
+   "longRunning": false,
+   "subcommandRequired": false,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "通过原库重命名已选择的登录项。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop --client session.json rename HANDLE Work",
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
+    }
+   ]
+  },
+  {
+   "key": "desktop mcp",
+   "path": [
+    "desktop",
+    "mcp"
+   ],
+   "name": "mcp",
+   "parent": "desktop",
+   "summary": "Serve the authorized desktop title catalog over MCP stdio.",
+   "semantics": {
+    "discovery_grants_authority": false,
+    "effects": [
+     {
+      "effect": "serve_read_only_title_search",
+      "when": "always"
+     }
+    ],
+    "mcp_tool": false,
+    "prerequisites": [
+     "active_desktop_read_grant"
+    ],
+    "retry": "inspect_state_before_retry",
+    "schema_version": 1,
+    "target": "desktop_source",
+    "trust_boundary": "scoped_desktop_catalog"
+   },
+   "executionCommand": "desktop mcp",
+   "aliases": [],
+   "args": [
+    {
+     "id": "help",
+     "role": null,
+     "long": "help",
+     "short": "h",
+     "aliases": [],
+     "positional": false,
+     "required": false,
+     "repeatable": false,
+     "takesValue": false,
+     "valueNames": [],
+     "choices": [],
+     "choiceAliases": [],
+     "ignoreCase": false,
+     "defaults": [],
+     "help": "Print help"
+    }
+   ],
+   "jsonSupported": false,
+   "longRunning": true,
+   "subcommandRequired": false,
+   "argGroups": [],
+   "secretRequired": [],
+   "group": "content",
+   "summaryZh": "以只读授权启动标题搜索 MCP。",
+   "whenToUse": "先在桌面设置为目标库签发限时会话，再使用对应路径。",
+   "handAuthored": false,
+   "pitfalls": [
+    "管理与只读 MCP 授权不能互换；锁库或切库后需重新授权。"
+   ],
+   "examples": [
+    {
+     "cmd": "monica desktop --client session.json mcp",
+     "note": "session.json 和 HANDLE 是示意值。",
+     "tested": false,
+     "reason": "授权和记录编号来自桌面会话；本例只校验语法。"
     }
    ]
   },
@@ -7979,5 +8505,5 @@ window.MONICA_TEACH = {
   "normalised": "示例中的临时目录已替换为 %TEMP%/MonicaGuide 或 %LOCALAPPDATA%\\MonicaPass，可执行文件替换为 <monica-pass>；其余输出保留采集时的内容。",
   "secretInput": "需要密码或 Token 的命令，在真实终端里会隐式提示输入；示例里的「stdin 载荷」是给自动化（--secrets-stdin）看的字段形状，值都是假的。"
  },
- "generatedAt": "2026-11-29"
+ "generatedAt": "2026-11-30"
 };

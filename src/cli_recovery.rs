@@ -7,6 +7,18 @@ use serde_json::{Value, json};
 pub fn recovery(error: GatewayError, command: &str) -> (Value, Message) {
     use GatewayError::*;
     let command = crate::cli_contract::canonical_name(command);
+    if command.starts_with("desktop ") {
+        let retry = if error == WriteOutcomeUnknown {
+            "inspect_desktop_source_before_retry"
+        } else {
+            "check_desktop_grant_and_search_again"
+        };
+        return (
+            json!({"retry":retry,"commands":["monica desktop --help"],"automatic_retry":false,
+            "desktop_settings":"Security / Monica CLI / MCP","command_contract":crate::cli_contract::describe(command)}),
+            Message::RecoveryInspect,
+        );
+    }
     let (retry, actions, message): (&str, Vec<String>, Message) = match error {
         SecretInputRequired | InvalidSecretInput | HumanTerminalRequired => (
             "after_trusted_secret_input",

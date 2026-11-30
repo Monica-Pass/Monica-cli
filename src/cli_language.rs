@@ -256,6 +256,14 @@ pub(super) fn localize(mut command: Command, language: Language) -> Command {
         "help" => Some(CliHelpCommandHelp),
         _ => None,
     };
+    let desktop = command.get_name() == "desktop";
+    if desktop {
+        command = command.about(if language == Language::ZhCn {
+            "连接已授权的 Monica 桌面密码库。"
+        } else {
+            "Use a temporary grant from the running Monica desktop app."
+        });
+    }
     let webdav = command.get_name() == "webdav";
     let keys = command.get_name() == "keys";
     let tiga = command.get_name() == "tiga";
@@ -324,7 +332,35 @@ pub(super) fn localize(mut command: Command, language: Language) -> Command {
             "files" if mdbx => Some(CliMdbxFilesHelp),
             _ => None,
         };
-        let child = localize(child, language);
+        let mut child = localize(child, language);
+        if desktop {
+            let text = match child.get_name() {
+                "sources" => Some((
+                    "显示此桌面会话获准访问的来源。",
+                    "Show the source approved for this desktop session.",
+                )),
+                "search" => Some((
+                    "搜索获准来源中的登录项标题。",
+                    "Search login titles in the approved desktop source.",
+                )),
+                "open" => Some((
+                    "在桌面查看或编辑搜索结果。",
+                    "Open the selected login in Monica's desktop detail view.",
+                )),
+                "rename" => Some((
+                    "通过桌面端重命名所选登录项。",
+                    "Rename the selected login through the desktop app.",
+                )),
+                "mcp" => Some((
+                    "提供已授权桌面库的只读标题搜索工具。",
+                    "Serve the authorized desktop title catalog over MCP stdio.",
+                )),
+                _ => None,
+            };
+            if let Some((zh, en)) = text {
+                child = child.about(if language == Language::ZhCn { zh } else { en });
+            }
+        }
         let child = match about {
             Some(message) => child.about(language.text(message)),
             None => child,
